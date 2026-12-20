@@ -24,6 +24,8 @@ from reportlab.pdfgen import canvas
 
 BASE = Path(__file__).resolve().parent
 ART = BASE / "01-视觉作品"
+CODE = BASE / "02-代码作品"
+TOOL_IMG = CODE / "工具界面截图.png"   # 第 9 页用：云主机上真实运行时的界面截图
 OUTPUT = BASE / "暖爪咖啡-作品集.pdf"
 
 W, H = A4  # 595.28 x 841.89
@@ -42,6 +44,7 @@ pdfmetrics.registerFont(TTFont("MSYH-B", str(FONT_DIR / "msyhbd.ttc"), subfontIn
 
 MARGIN = 56
 CONTENT_W = W - MARGIN * 2
+TOTAL_PAGES = 11   # 加「AI 工具」一页后从 10 变 11，页码统一走这个常量
 
 
 # ========== 工具函数 ==========
@@ -136,11 +139,11 @@ def page_cover(c):
 
     c.setFillColor(CREAM)
     c.setFont("MSYH-B", 15)
-    c.drawString(MARGIN, 210, "品牌视觉作品集")
+    c.drawString(MARGIN, 210, "品牌视觉与 AI 工具作品集")
     c.setFont("MSYH", 10)
     c.setFillColor(HexColor("#B9AFA2"))
     c.drawString(MARGIN, 186, "海报  ·  包装物料  ·  IP 角色延展")
-    c.drawString(MARGIN, 166, "秋日 / 冬日 两季完整视觉产出")
+    c.drawString(MARGIN, 166, "秋日 / 冬日 两季视觉产出  +  自建 AI 文案工具")
 
     c.setFillColor(HexColor("#6E6259"))
     c.setFont("MSYH", 8)
@@ -187,7 +190,7 @@ def page_intro(c, mascot_img):
         [
             "作品集收录秋、冬两季的完整视觉产出，",
             "涵盖海报、纸杯纸袋包装物料、IP 角色动作延展，",
-            "以及配套的小红书文案与海报提示词。",
+            "以及配套文案、海报提示词和自己写的 AI 工具。",
         ],
         MARGIN,
         text_y,
@@ -199,7 +202,7 @@ def page_intro(c, mascot_img):
     # 右侧吉祥物
     contain(c, mascot_img, MARGIN + 250, 130, 250, 250)
 
-    page_number(c, 2, 10)
+    page_number(c, 2, TOTAL_PAGES)
 
 
 def page_poster(c, title, kicker, img_path, note_lines, page_no):
@@ -209,7 +212,7 @@ def page_poster(c, title, kicker, img_path, note_lines, page_no):
     contain(c, img_path, MARGIN, 190, CONTENT_W, 500)
 
     para(c, note_lines, MARGIN, 158, size=9.5, leading=15, color=GREY)
-    page_number(c, page_no, 10)
+    page_number(c, page_no, TOTAL_PAGES)
 
 
 def page_packaging(c, title, kicker, img_path, note_lines, page_no):
@@ -220,7 +223,7 @@ def page_packaging(c, title, kicker, img_path, note_lines, page_no):
 
     contain(c, img_path, MARGIN, 110, CONTENT_W, 520, border=True)
 
-    page_number(c, page_no, 10)
+    page_number(c, page_no, TOTAL_PAGES)
 
 
 def page_ip(c, imgs):
@@ -268,7 +271,69 @@ def page_ip(c, imgs):
         color=GREY,
     )
 
-    page_number(c, 8, 10)
+    page_number(c, 8, TOTAL_PAGES)
+
+
+def page_tool(c, img_path):
+    """第 9 页：自建 AI 文案工具（代码能力那一页）。"""
+    full_bg(c, CREAM)
+    page_title(c, "AI 文案工具", "TOOL  /  COPYWRITING  ENGINE")
+
+    para(
+        c,
+        [
+            "把「想卖点、写文案、写生图提示词、起标题」四件事合成一步：",
+            "填产品名与视觉风格，一分半出整套，自动存文件、自动记账。",
+        ],
+        MARGIN,
+        H - 154,
+        size=10,
+        leading=19,
+        color=GREY,
+    )
+
+    contain(c, img_path, MARGIN, 296, CONTENT_W, 345, border=True)
+
+    # 四个关键数字（都来自服务器实测，不是估算）
+    metrics = [
+        ("945 字", "单条实际产出"),
+        ("72.7 秒", "服务器实测耗时"),
+        ("9 条", "数据迁移零误差"),
+        ("0 次", "生成失败"),
+    ]
+    col_w = CONTENT_W / 4
+    for i, (num, label) in enumerate(metrics):
+        cx = MARGIN + i * col_w
+        c.setFillColor(CARAMEL)
+        c.setFont("MSYH-B", 15)
+        c.drawString(cx, 236, num)
+        c.setFillColor(GREY)
+        c.setFont("MSYH", 8.5)
+        c.drawString(cx, 220, label)
+
+    c.setStrokeColor(HexColor("#DDD5C8"))
+    c.setLineWidth(0.5)
+    c.line(MARGIN, 196, W - MARGIN, 196)
+
+    para(
+        c,
+        [
+            "技术：FastAPI 三层拆分（逻辑 / 接口 / 页面）· SQLite 六列账本 · CSV→数据库迁移",
+            "Linux 服务器部署（venv / .env / 后台常驻）· 流式调用绕开链路 60 秒静默超时",
+        ],
+        MARGIN,
+        178,
+        size=8.8,
+        leading=15,
+        color=INK,
+    )
+
+    c.setFillColor(GREY)
+    c.setFont("MSYH", 8)
+    c.drawString(MARGIN, 128, "完整复盘（七个坑 · 现象 → 排查 → 结论）见 02-代码作品/项目说明-暖爪咖啡文案工具.md")
+    c.drawString(MARGIN, 114, "代码：github.com/ziwoziliaoku/nuanzhua-ai-tools")
+
+    page_number(c, 9, TOTAL_PAGES)
 
 
 def page_service(c):
@@ -325,7 +390,7 @@ def page_service(c):
     c.setFont("MSYH", 10.5)
     c.drawString(MARGIN, 206, steps)
 
-    page_number(c, 9, 10)
+    page_number(c, 10, TOTAL_PAGES)
 
 
 def page_back(c):
@@ -372,13 +437,14 @@ def main():
         "mascot1": prep_image(ART / "吉祥物江天-01-端咖啡.png"),
         "mascot2": prep_image(ART / "吉祥物江天-02-捧杯.png"),
         "mascot3": prep_image(ART / "吉祥物江天-03-拉花.png"),
+        "tool_ui": prep_image(TOOL_IMG),
     }
     print(f"  共 {len(imgs)} 张图")
 
     c = canvas.Canvas(str(OUTPUT), pagesize=A4)
     c.setTitle("暖爪咖啡 WARM PAW · 品牌视觉作品集")
     c.setAuthor("WARM PAW")
-    c.setSubject("品牌视觉作品集：海报 / 包装物料 / IP 角色")
+    c.setSubject("品牌视觉与 AI 工具作品集：海报 / 包装物料 / IP 角色 / AI 文案工具")
 
     # 1 封面
     page_cover(c)
@@ -459,11 +525,15 @@ def main():
     page_ip(c, [imgs["mascot1"], imgs["mascot2"], imgs["mascot3"]])
     c.showPage()
 
-    # 9 服务
+    # 9 AI 工具
+    page_tool(c, imgs["tool_ui"])
+    c.showPage()
+
+    # 10 服务
     page_service(c)
     c.showPage()
 
-    # 10 封底
+    # 11 封底
     page_back(c)
     c.showPage()
 
